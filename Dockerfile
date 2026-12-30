@@ -8,6 +8,15 @@
 
 ARG NODE_VERSION=24.22.1
 
+# Build the react app.
+FROM node:${NODE_VERSION}-alpine AS client
+WORKDIR /client
+COPY client/package.json client/package-lock.json ./
+RUN npm ci
+COPY client/ ./
+RUN npm run build
+
+# The express server, which also serves the built react app.
 FROM node:${NODE_VERSION}-alpine
 
 # Use production node environment by default.
@@ -30,6 +39,7 @@ USER node
 
 # Copy the rest of the source files into the image.
 COPY . .
+COPY --from=client /client/dist ./client/dist
 
 # Expose the port that the application listens on.
 EXPOSE 4000

@@ -1,4 +1,5 @@
 const fs = require("fs");
+const path = require("path");
 const express = require("express");
 const mongoose = require("mongoose");
 const courseRouter = require("./routes/courseRouter");
@@ -22,7 +23,10 @@ databaseConnect();
 
 app.use("/courses", courseRouter);
 
-const PORT =4000;
-app.listen(PORT, () => {
+// the built react app (npm run build in client/)
+app.use(express.static(path.join(__dirname, "client", "dist")));
+
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, "0.0.0.0", () => {
   console.log(`port ${PORT}`);
 });
