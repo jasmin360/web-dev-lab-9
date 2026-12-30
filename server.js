@@ -1,6 +1,7 @@
 const fs = require("fs");
 const path = require("path");
 const express = require("express");
+const cors = require("cors");
 const mongoose = require("mongoose");
 const courseRouter = require("./routes/courseRouter");
 
@@ -20,6 +21,11 @@ const databaseConnect = async () => {
   }
 };
 databaseConnect();
+
+// let the separately deployed front end call this api
+if (process.env.CLIENT_URL) {
+  app.use(cors({ origin: process.env.CLIENT_URL.replace(/\/$/, "") }));
+}
 
 app.use("/courses", courseRouter);
 

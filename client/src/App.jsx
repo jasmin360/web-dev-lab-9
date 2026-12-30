@@ -2,8 +2,11 @@ import { useEffect, useState } from "react";
 
 const emptyForm = { title: "", description: "", instructor: "", price: "", category: "" };
 
+// backend url, set at build time. empty means same origin
+const API_URL = (import.meta.env.VITE_API_URL || "").replace(/\/$/, "");
+
 async function request(path, method = "GET", body) {
-  const res = await fetch("/courses" + path, {
+  const res = await fetch(API_URL + "/courses" + path, {
     method,
     headers: { "Content-Type": "application/json" },
     body: body && JSON.stringify(body)
