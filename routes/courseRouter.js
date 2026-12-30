@@ -1,6 +1,6 @@
 const express = require("express");
 const router = express.Router();
-const Courses = require("../models/Course");
+const Courses = require("../models/course.js");
 
 router.post("/", async (req, res) => {
   const newCourse = await Courses.create(req.body);
