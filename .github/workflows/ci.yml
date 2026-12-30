@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  # run the api against a temporary database
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      mongo:
+        image: mongo:8
+        ports:
+          - 27017:27017
+    env:
+      MONGODB_URI: mongodb://localhost:27017/test
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 24
+      - run: npm ci
+      - name: Start the server and test the API
+        run: |
+          node server.js &
+          curl --fail --retry 10 --retry-connrefused http://localhost:4000/courses
+          curl --fail -X POST -H "Content-Type: application/json" -d '{"title":"test"}' http://localhost:4000/courses
+          curl --fail http://localhost:4000/courses/test
+          curl --fail -X DELETE http://localhost:4000/courses/test
+
+  # check that the front end builds
+  frontend:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - run: docker build client
